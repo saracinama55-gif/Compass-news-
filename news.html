@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compass News Sinhala</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f2f4f8;
+color:#222;
+}
+header{
+background:#c8102e;
+color:white;
+padding:22px 15px;
+text-align:center;
+}
+header h1{margin:0;font-size:28px}
+nav{
+background:#171717;
+padding:14px;
+display:flex;
+justify-content:center;
+gap:20px;
+flex-wrap:wrap;
+}
+nav a{color:white;text-decoration:none}
+.breaking{
+background:white;
+padding:15px;
+color:red;
+font-weight:bold;
+}
+.container{
+max-width:1100px;
+margin:20px auto;
+padding:12px;
+}
+.search{
+width:100%;
+padding:14px;
+border:1px solid #ddd;
+border-radius:8px;
+margin-bottom:20px;
+}
+.news-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:18px;
+}
+.news-card{
+background:white;
+padding:18px;
+border-radius:10px;
+box-shadow:0 2px 8px #ddd;
+}
+.news-card h3{line-height:1.6}
+.news-card p{color:#666;line-height:1.6}
+.news-card a{
+color:#c8102e;
+text-decoration:none;
+font-weight:bold;
+}
+.ad{
+background:white;
+border:1px dashed #aaa;
+text-align:center;
+padding:25px;
+margin:20px 0;
+color:#888;
+}
+footer{
+background:#171717;
+color:white;
+text-align:center;
+padding:25px;
+margin-top:30px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>COMPASS NEWS SINHALA</h1>
+<p>???? ????? ??? ???????</p>
+</header>
+
+<nav>
+<a href="#">???? ?????</a>
+<a href="#local">?????</a>
+<a href="#world">??????</a>
+<a href="#sports">???????</a>
+<a href="#tech">??????</a>
+</nav>
+
+<div class="breaking">
+?? BREAKING NEWS:
+<span id="breaking">???? ????? ??????????...</span>
+</div>
+
+<div class="container">
+
+<input class="search" id="search"
+placeholder="?? ????? ??????..."
+oninput="filterNews()">
+
+<div class="ad">
+ADVERTISEMENT SPACE
+</div>
+
+<h2>?? ???? ?????</h2>
+
+<div class="news-grid" id="news">
+Loading News...
+</div>
+
+<div class="ad">
+ADVERTISEMENT SPACE
+</div>
+
+</div>
+
+<footer>
+<h3>COMPASS NEWS SINHALA</h3>
+<p>??? ??????????? ????? ???? ?????</p>
+<p>© 2026 All Rights Reserved</p>
+</footer>
+
+<script>
+let allNews=[];
+
+async function loadNews(){
+try{
+const response=await fetch('/api/news');
+const data=await response.json();
+allNews=data.items||[];
+
+document.getElementById('breaking').innerText=
+allNews[0]?.title||'???? ????? ?????';
+
+displayNews(allNews);
+}catch(error){
+document.getElementById('news').innerText=
+'????? ????????? ?????? ???.';
+}
+}
+
+function displayNews(items){
+const box=document.getElementById('news');
+
+if(!items.length){
+box.innerText='????? ??? ?????.';
+return;
+}
+
+box.innerHTML=items.map(n=>`
+<article class="news-card">
+<small>${escapeHTML(n.category)} | ${escapeHTML(n.source)}</small>
+<h3>${escapeHTML(n.title)}</h3>
+<p>${escapeHTML(n.description||'')}</p>
+<a href="${safeURL(n.link)}"
+target="_blank" rel="noopener noreferrer">
+???????? ???? ??????? ?
+</a>
+</article>
+`).join('');
+}
+
+function escapeHTML(value){
+return String(value||'').replace(/[&<>"']/g,
+c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function safeURL(value){
+try{
+const u=new URL(value);
+return ['http:','https:'].includes(u.protocol)?escapeHTML(u.href):'#';
+}catch{return '#';}
+}
+
+function filterNews(){
+const q=document.getElementById('search').value.toLowerCase();
+displayNews(allNews.filter(n=>
+(n.title+' '+n.description).toLowerCase().includes(q)
+));
+}
+
+loadNews();
+setInterval(loadNews,180000);
+</script>
+
+</body>
+</html>
